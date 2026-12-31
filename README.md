@@ -2,7 +2,7 @@
 
 A lightweight browser extension that turns Facebook and Instagram into messaging apps and YouTube into a place you visit on purpose.
 
-> **Status: in development.** The extension is being tested against local fixtures and has not yet been verified on the live sites. Expect gaps.
+> **Status: release candidate.** Automated tests pass against local fixtures in Chromium and Brave. It has not yet been verified on the live sites, so expect gaps. [docs/LIVE_CHECK.md](docs/LIVE_CHECK.md) is a 20-minute checklist for trying it with your own accounts.
 
 ## Why
 
@@ -44,8 +44,9 @@ Three overlapping layers: network rules redirect blocked addresses, a small scri
 
 - SocialLite sends nothing anywhere. It has no server, analytics or external requests.
 - It never reads message text, contact names, cookies or passwords.
-- It stores your three switches locally. While a shared item is open, that tab also keeps the item's address in session storage.
+- It stores your three switches locally. A tab can also keep the address of a shared item, without tracking values or tokens, and a short-lived sign-in marker in session storage.
 - It can run only on facebook.com, instagram.com and youtube.com. Its permissions are `storage`, `scripting` and `declarativeNetRequestWithHostAccess`.
+- [docs/SECURITY.md](docs/SECURITY.md) explains each permission and everything the extension reads.
 
 ## Known limitations
 
