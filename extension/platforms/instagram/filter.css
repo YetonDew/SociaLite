@@ -1,0 +1,17 @@
+/* Limit navigation away from a granted shared item. */
+html[data-sociallite-view="shared"] [role="complementary"],
+html[data-sociallite-view="shared"] a[rel="next"],
+html[data-sociallite-view="shared"] a[rel="prev"] {
+  display: none !important;
+}
+html[data-sociallite-view="shared"] [role="dialog"] a[rel="next"],
+html[data-sociallite-view="shared"] [aria-label="Next"]:not(article *),
+html[data-sociallite-view="shared"] [aria-label="Previous"]:not(article *),
+html[data-sociallite-view="shared"] [aria-label="Siguiente"]:not(article *),
+html[data-sociallite-view="shared"] [aria-label="Anterior"]:not(article *),
+html[data-sociallite-view="shared"] [aria-label="Go back"]:not(article *) {
+  display: none !important;
+}
+
+/* Comment author links lead away from the shared item. */
+html[data-sociallite-view="shared"] [role="feed"] a[href^="/"] { display: none !important; }

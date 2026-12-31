@@ -1,0 +1,145 @@
+[
+  {
+    "id": 100,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:accountscenter|l)\\.instagram\\.com/",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 1,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com/(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com(?:/direct(?:/[^?#]*)?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com(?:/(?:calls?|videochat)(?:/[^?#]*)?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com(?:/(?:accounts|challenge|two_factor|consent|auth_platform)(?:/[^?#]*)?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com(?:/(?:reel|reels)/[^/?#]+/?|/[^/?#]+/reel/[^/?#]+/?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com(?:/stories/[^/?#]+/[^/?#]+/?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com(?:/p/[^/?#]+/?|/[^/?#]+/p/[^/?#]+/?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.instagram.com/direct/inbox/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com/",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 201,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?instagram\\.com/oauth/authorize(?:/[^?#]*)?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

@@ -1,0 +1,243 @@
+[
+  {
+    "id": 100,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:accountscenter|l|lm)\\.facebook\\.com/",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 1,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com(?:/(?:messages|messenger_media)(?:/[^?#]*)?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com(?:/(?:calls?|videochat|videocall|messenger_call|groupcall)(?:/[^?#]*)?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com(?:/reel/[^/?#]+/?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com(?:/stories/[^/?#]+/?)(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/watch(?:/live)?/?\\?([^#]*&)?v=[^&#]+(&[^#]*)?(#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "url": "https://www.facebook.com/messages/"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 201,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/(?:login|checkpoint|recover|two_factor)(?:/[^?#]*)?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 202,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/(?:two_step_verification|auth_platform|consent)(?:/[^?#]*)?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 203,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/(?:privacy|cookie)/consent(?:/[^?#]*)?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 204,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/(?:login|confirmemail|logout)\\.php(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 205,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/(?:v[0-9]+\\.[0-9]+/)?dialog/oauth(?:/[^?#]*)?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 206,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/share/[^/?#]+(?:/[^?#]*)?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 207,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/groups/[^/?#]+/(?:posts|permalink)/[^/?#]+/?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 208,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/[^/?#]+/(?:videos|posts)/[^/?#]+/?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 209,
+    "priority": 2,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/(?:permalink\\.php|story\\.php|photo|photo\\.php)/?(?:\\?[^#]*)?(?:#.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]
