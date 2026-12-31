@@ -8,6 +8,12 @@ let activeTab;
 const pending = new Map();
 let queue = Promise.resolve();
 let applyTimer;
+let errorKind;
+
+function showError(message, kind) {
+  errorKind = kind;
+  document.getElementById('error').textContent = message;
+}
 const applyTimeout = 5000;
 
 function render() {
@@ -24,18 +30,19 @@ function render() {
   if (ready) {
     clearTimeout(applyTimer);
     applyTimer = undefined;
-    document.getElementById('error').textContent = '';
+    if (errorKind === 'timeout') showError('', undefined);
   } else if (!applyTimer) {
     applyTimer = setTimeout(() => {
       applyTimer = undefined;
       const currentReady = ids.every((id) => applied?.version === 1 && typeof applied.enabled?.[id] === 'boolean' && applied.enabled[id] === settings.enabled[id]);
-      if (!currentReady) document.getElementById('error').textContent = 'Still not applied. Toggle the switch again to retry.';
+      if (!currentReady && !errorKind) showError('Still not applied. Toggle the switch again to retry.', 'timeout');
     }, applyTimeout);
   }
 }
 
 async function refresh() {
   const values = await chrome.storage.local.get(['settings', 'applied']);
+  if (errorKind === 'refresh') showError('', undefined);
   settings = normalizeSettings(values.settings);
   applied = values.applied;
   render();
@@ -43,7 +50,9 @@ async function refresh() {
 
 for (const id of ids) {
   document.getElementById(id).addEventListener('change', (event) => {
-    document.getElementById('error').textContent = '';
+    clearTimeout(applyTimer);
+    applyTimer = undefined;
+    if (errorKind === 'timeout') showError('', undefined);
     const entry = { value: event.target.checked };
     pending.set(id, entry);
     render();
@@ -55,24 +64,29 @@ for (const id of ids) {
         const next = normalizeSettings(values.settings);
         next.enabled[id] = entry.value;
         await chrome.storage.local.set({ settings: next });
+        showError('', undefined);
       } catch {
-        document.getElementById('error').textContent = 'Could not save settings. Please try again.';
+        showError('Could not save settings. Please try again.', 'save');
       } finally {
         if (pending.get(id) === entry) pending.delete(id);
         try { await refresh(); }
-        catch { document.getElementById('error').textContent = 'Could not refresh settings. Please try again.'; }
+        catch { if (errorKind !== 'save') showError('Could not refresh settings. Please try again.', 'refresh'); }
       }
     })();
   });
 }
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && (changes.settings || changes.applied)) refresh();
+  if (area === 'local' && (changes.settings || changes.applied)) {
+    refresh().catch(() => {
+      if (errorKind !== 'save') showError('Could not refresh settings. Please try again.', 'refresh');
+    });
+  }
 });
 document.getElementById('reload').addEventListener('click', async () => {
-  document.getElementById('error').textContent = '';
   if (!activeTab) return;
+  if (errorKind === 'reload') showError('', undefined);
   try { await chrome.tabs.reload(activeTab.id); }
-  catch { document.getElementById('error').textContent = 'Could not reload this tab.'; }
+  catch { if (errorKind !== 'save') showError('Could not reload this tab.', 'reload'); }
 });
 
 try {
@@ -81,4 +95,5 @@ try {
   const url = new URL(tab?.url);
   if (['http:', 'https:'].includes(url.protocol) && ids.some((id) => url.hostname === `${id}.com` || url.hostname.endsWith(`.${id}.com`))) activeTab = tab;
 } catch { /* No supported active tab. */ }
-await refresh();
+try { await refresh(); }
+catch { if (errorKind !== 'save') showError('Could not refresh settings. Please try again.', 'refresh'); }
