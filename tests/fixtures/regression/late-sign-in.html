@@ -1,0 +1,6 @@
+<!doctype html><html><body><main id="root"></main><script>
+// Like a page rendered by a script: the form appears after the document is ready.
+window.addEventListener('load', () => setTimeout(() => {
+  document.getElementById('root').innerHTML = '<label>Password <input type="password"></label>';
+}, 200));
+</script></body></html>
