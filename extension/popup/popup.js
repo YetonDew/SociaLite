@@ -7,6 +7,8 @@ let applied;
 let activeTab;
 const pending = new Map();
 let queue = Promise.resolve();
+let applyTimer;
+const applyTimeout = 5000;
 
 function render() {
   for (const id of ids) {
@@ -19,6 +21,17 @@ function render() {
   }
   const ready = ids.every((id) => applied?.version === 1 && typeof applied.enabled?.[id] === 'boolean' && applied.enabled[id] === settings.enabled[id]);
   document.getElementById('reload').disabled = pending.size > 0 || !ready || !activeTab;
+  if (ready) {
+    clearTimeout(applyTimer);
+    applyTimer = undefined;
+    document.getElementById('error').textContent = '';
+  } else if (!applyTimer) {
+    applyTimer = setTimeout(() => {
+      applyTimer = undefined;
+      const currentReady = ids.every((id) => applied?.version === 1 && typeof applied.enabled?.[id] === 'boolean' && applied.enabled[id] === settings.enabled[id]);
+      if (!currentReady) document.getElementById('error').textContent = 'Still not applied. Toggle the switch again to retry.';
+    }, applyTimeout);
+  }
 }
 
 async function refresh() {
@@ -34,8 +47,9 @@ for (const id of ids) {
     const entry = { value: event.target.checked };
     pending.set(id, entry);
     render();
+    const previous = queue;
     queue = (async () => {
-      await queue;
+      await previous.catch(() => {});
       try {
         const values = await chrome.storage.local.get('settings');
         const next = normalizeSettings(values.settings);
@@ -45,7 +59,8 @@ for (const id of ids) {
         document.getElementById('error').textContent = 'Could not save settings. Please try again.';
       } finally {
         if (pending.get(id) === entry) pending.delete(id);
-        await refresh();
+        try { await refresh(); }
+        catch { document.getElementById('error').textContent = 'Could not refresh settings. Please try again.'; }
       }
     })();
   });
