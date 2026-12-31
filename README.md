@@ -61,7 +61,11 @@ Requires Node.js 22 or later.
 npm install
 npm test                                              # unit tests
 node tools/check-manifest.mjs extension/manifest.json # permission check
+npx playwright install chromium                       # once, for browser tests
+npm run e2e                                           # browser tests
 ```
+
+Browser tests load the extension in a temporary profile and serve local pages under the real hostnames, so they never contact the live sites. To run them in another Chromium browser, set `SOCIALLITE_BROWSER` to its executable.
 
 The extension has no runtime dependencies. Playwright is used only for tests.
 
