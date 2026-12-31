@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Local fixture</title>
+<script>
+if (new URLSearchParams(location.search).has('blocked')) {
+  function sample() {
+    if (document.body) {
+      const root = getComputedStyle(document.documentElement);
+      const body = getComputedStyle(document.body);
+      if (root.display !== 'none' && root.visibility === 'visible' && Number(root.opacity) !== 0 &&
+          body.display !== 'none' && body.visibility === 'visible' && Number(body.opacity) !== 0) {
+        const request = new XMLHttpRequest();
+        request.open('POST', '/__painted', false);
+        request.send();
+        return;
+      }
+    }
+    requestAnimationFrame(sample);
+  }
+  requestAnimationFrame(sample);
+}
+</script></head><body><main id="content">Local fixture</main></body></html>
