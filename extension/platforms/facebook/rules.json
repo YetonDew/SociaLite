@@ -76,7 +76,7 @@
       "type": "allow"
     },
     "condition": {
-      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com(?:/stories/[^/?#]+/?)(?:\\?[^#]*)?(?:#.*)?$",
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com(?:/stories/[^/?#]+(?:/[^/?#]+)?/?)(?:\\?[^#]*)?(?:#.*)?$",
       "isUrlFilterCaseSensitive": true,
       "resourceTypes": [
         "main_frame"
@@ -219,7 +219,7 @@
       "type": "allow"
     },
     "condition": {
-      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/[^/?#]+/(?:videos|posts)/[^/?#]+/?(?:\\?[^#]*)?(?:#.*)?$",
+      "regexFilter": "^https?://([^/]+\\.)?facebook\\.com/[^/?#]+/(?:videos/[^/?#]+(?:/[^/?#]+)?|posts/[^/?#]+)/?(?:\\?[^#]*)?(?:#.*)?$",
       "isUrlFilterCaseSensitive": true,
       "resourceTypes": [
         "main_frame"

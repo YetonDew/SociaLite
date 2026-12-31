@@ -1,3 +1,4 @@
+/* Portions adapted from ShortStop, Copyright (c) 2026 Yameen Munir, MIT. See THIRD_PARTY_NOTICES.md */
 /* Limit navigation away from a granted shared item. */
 html[data-sociallite-view="shared"] [role="complementary"],
 html[data-sociallite-view="shared"] a[rel="next"],
@@ -15,3 +16,22 @@ html[data-sociallite-view="shared"] [aria-label="Go back"]:not(article *) {
 
 /* Comment author links lead away from the shared item. */
 html[data-sociallite-view="shared"] [role="feed"] a[href^="/"] { display: none !important; }
+
+html[data-sociallite-route="direct"] :is([role="navigation"], [role="banner"]) a[href]:not(:is(
+  [href^="/messenger_media?"], [href^="/call?"], [href^="/calls?"], [href^="/videochat?"], [href^="/videocall?"], [href^="/messenger_call?"], [href^="/groupcall?"], [href^="https://www.facebook.com/messenger_media?"], [href^="https://www.facebook.com/call?"], [href^="https://www.facebook.com/calls?"], [href^="https://www.facebook.com/videochat?"], [href^="https://www.facebook.com/videocall?"], [href^="https://www.facebook.com/messenger_call?"], [href^="https://www.facebook.com/groupcall?"], [href="https://web.facebook.com/messages"], [href^="https://web.facebook.com/messages/"], [href^="https://web.facebook.com/messages?"], [href="https://web.facebook.com/messenger_media"], [href^="https://web.facebook.com/messenger_media/"], [href^="https://web.facebook.com/messenger_media?"], [href="https://web.facebook.com/call"], [href^="https://web.facebook.com/call/"], [href^="https://web.facebook.com/call?"], [href="https://web.facebook.com/calls"], [href^="https://web.facebook.com/calls/"], [href^="https://web.facebook.com/calls?"], [href="https://web.facebook.com/videochat"], [href^="https://web.facebook.com/videochat/"], [href^="https://web.facebook.com/videochat?"], [href="https://web.facebook.com/videocall"], [href^="https://web.facebook.com/videocall/"], [href^="https://web.facebook.com/videocall?"], [href="https://web.facebook.com/messenger_call"], [href^="https://web.facebook.com/messenger_call/"], [href^="https://web.facebook.com/messenger_call?"], [href="https://web.facebook.com/groupcall"], [href^="https://web.facebook.com/groupcall/"], [href^="https://web.facebook.com/groupcall?"], [href="https://m.facebook.com/messages"], [href^="https://m.facebook.com/messages/"], [href^="https://m.facebook.com/messages?"], [href="https://m.facebook.com/messenger_media"], [href^="https://m.facebook.com/messenger_media/"], [href^="https://m.facebook.com/messenger_media?"], [href="https://m.facebook.com/call"], [href^="https://m.facebook.com/call/"], [href^="https://m.facebook.com/call?"], [href="https://m.facebook.com/calls"], [href^="https://m.facebook.com/calls/"], [href^="https://m.facebook.com/calls?"], [href="https://m.facebook.com/videochat"], [href^="https://m.facebook.com/videochat/"], [href^="https://m.facebook.com/videochat?"], [href="https://m.facebook.com/videocall"], [href^="https://m.facebook.com/videocall/"], [href^="https://m.facebook.com/videocall?"], [href="https://m.facebook.com/messenger_call"], [href^="https://m.facebook.com/messenger_call/"], [href^="https://m.facebook.com/messenger_call?"], [href="https://m.facebook.com/groupcall"], [href^="https://m.facebook.com/groupcall/"], [href^="https://m.facebook.com/groupcall?"],
+  [href="/messages"], [href^="/messages/"], [href^="/messages?"],
+  [href="/messenger_media"], [href^="/messenger_media/"],
+  [href="/call"], [href^="/call/"], [href="/calls"], [href^="/calls/"],
+  [href="/videochat"], [href^="/videochat/"], [href="/videocall"], [href^="/videocall/"],
+  [href="/messenger_call"], [href^="/messenger_call/"], [href="/groupcall"], [href^="/groupcall/"],
+  [href="https://www.facebook.com/messages"], [href^="https://www.facebook.com/messages/"], [href^="https://www.facebook.com/messages?"],
+  [href="https://www.facebook.com/messenger_media"], [href^="https://www.facebook.com/messenger_media/"],
+  [href="https://www.facebook.com/call"], [href^="https://www.facebook.com/call/"],
+  [href="https://www.facebook.com/calls"], [href^="https://www.facebook.com/calls/"],
+  [href="https://www.facebook.com/videochat"], [href^="https://www.facebook.com/videochat/"],
+  [href="https://www.facebook.com/videocall"], [href^="https://www.facebook.com/videocall/"],
+  [href="https://www.facebook.com/messenger_call"], [href^="https://www.facebook.com/messenger_call/"],
+  [href="https://www.facebook.com/groupcall"], [href^="https://www.facebook.com/groupcall/"]
+)) { display: none !important; }
+
+html[data-sociallite-route="direct"] [role="banner"] [role="button"]:is([aria-label="Notifications"], [aria-label="Notificaciones"], [aria-label="Menu"], [aria-label="Menú"]) { display: none !important; }

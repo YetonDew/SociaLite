@@ -36,8 +36,8 @@ test('explicit policy results and network decisions', () => {
     [{allowed:true, route:'auth'}, ['/login.php', '/checkpoint', '/recover', '/two_factor', '/privacy/consent', '/dialog/oauth?client_id=1', '/v19.0/dialog/oauth']],
     [{allowed:true, route:'call'}, ['/call', '/videocall/incall/']],
     [{allowed:true, route:'direct'}, ['/messages/', '/messenger_media']],
-    [{allowed:false, route:'shared', shareable:true, lockScroll:true}, ['/reel/1', '/stories/1']],
-    [{allowed:false, route:'shared', shareable:true, lockScroll:false}, ['/share/abc', '/watch?v=1', '/alice/videos/1', '/alice/posts/1', '/permalink.php', '/story.php', '/photo', '/photo.php']]
+    [{allowed:false, route:'shared', shareable:true, lockScroll:true}, ['/reel/1', '/stories/1', '/stories/alice/123']],
+    [{allowed:false, route:'shared', shareable:true, lockScroll:false}, ['/share/abc', '/watch?v=1', '/alice/videos/1', '/alice/videos/slug/123', '/alice/posts/1', '/permalink.php', '/story.php', '/photo', '/photo.php']]
   ];
   for (const [expected, paths] of groups) for (const path of paths) {
     const url = new URL(path, 'https://www.facebook.com');
