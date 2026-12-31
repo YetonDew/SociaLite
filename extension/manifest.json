@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "SocialLite",
+  "version": "1.0.0",
+  "permissions": ["storage", "scripting", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["*://*.facebook.com/*", "*://*.instagram.com/*", "*://*.youtube.com/*"],
+  "background": { "service_worker": "background/service-worker.js", "type": "module" },
+  "action": { "default_popup": "popup/popup.html" },
+  "declarative_net_request": { "rule_resources": [
+    { "id": "facebook", "enabled": true, "path": "platforms/facebook/rules.json" },
+    { "id": "instagram", "enabled": true, "path": "platforms/instagram/rules.json" },
+    { "id": "youtube", "enabled": true, "path": "platforms/youtube/rules.json" }
+  ] }
+}
