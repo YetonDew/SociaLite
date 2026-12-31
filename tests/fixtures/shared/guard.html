@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SocialLite guard fixture</title>
+</head>
+<body>
+  <main>
+    <a href="/blocked">Blocked page</a>
+    <a href="/item/1">Shared item</a>
+    <a href="/item/2" target="_blank">Shared item in a new tab</a>
+    <a href="https://example.test/item/1">Shared item on the bare domain</a>
+    <a href="#">In-page control</a>
+    <a href="/chat/media">Personal media viewer</a>
+    <a href="blob:https://example.test/attachment" download>Personal attachment</a>
+    <video controls></video>
+    <label>Reply <input type="text"></label>
+    <label>Caption <textarea></textarea></label>
+    <div contenteditable="true" role="textbox" aria-label="Comment"></div>
+  </main>
+  <template id="sign-in">
+    <form>
+      <label>Password <input type="password" autocomplete="current-password"></label>
+      <button type="button">Show password</button>
+      <a href="/">Continue</a>
+      <a href="/blocked" target="_blank">Help</a>
+    </form>
+  </template>
+</body>
+</html>
