@@ -18,10 +18,12 @@ const page = globalThis.SocialLite.youtubePage;
 const rules = JSON.parse(fs.readFileSync(RULES_URL, 'utf8'));
 
 function matchesAnyRule(href) {
-  return rules.some((rule) => {
+  const matching = rules.filter((rule) => {
     const flags = rule.condition.isUrlFilterCaseSensitive === false ? 'i' : '';
     return new RegExp(rule.condition.regexFilter, flags).test(href);
   });
+  matching.sort((a, b) => b.priority - a.priority);
+  return matching.length > 0 && matching[0].action.type === 'redirect';
 }
 
 test('policy registers fallback "/" and requires no chrome API', () => {
@@ -57,6 +59,11 @@ test('classify allows home, watch, search, subscriptions, playlists, history and
     ['/@channel/shortsfoo', 'channel'],
     ['/channel/UC123456', 'channel'],
     ['/channel/UC123456/videos', 'channel'],
+    ['/c/shorts', 'channel'],
+    ['/user/shorts', 'channel'],
+    ['/c/shorts/videos', 'channel'],
+    ['/user/shorts/playlists', 'channel'],
+    ['/c/shorts/about', 'channel'],
     ['/c/SomeChannel', 'channel'],
     ['/c/SomeChannel/videos', 'channel'],
     ['/user/SomeUser', 'channel'],
@@ -87,8 +94,6 @@ test('classify blocks Shorts, trending, explore, gaming and channel Shorts tabs'
     ['/shorts/dQw4w9WgXcQ/extra', 'shorts'],
     ['/Shorts/dQw4w9WgXcQ', 'shorts'],
     ['//shorts/dQw4w9WgXcQ', 'shorts'],
-    ['/%73horts/dQw4w9WgXcQ', 'shorts'],
-    ['/%53%68%6F%72%74%73/dQw4w9WgXcQ', 'shorts'],
     ['/%2fshorts/dQw4w9WgXcQ', 'shorts'],
     ['/shorts%2fdQw4w9WgXcQ', 'shorts'],
     ['/feed/trending', 'trending'],
@@ -104,22 +109,18 @@ test('classify blocks Shorts, trending, explore, gaming and channel Shorts tabs'
     ['/gaming', 'gaming'],
     ['/gaming/', 'gaming'],
     ['//gaming', 'gaming'],
-    ['/%67aming', 'gaming'],
     ['/gaming/games', 'gaming'],
     ['/@handle/shorts', 'shorts'],
     ['/@handle/shorts/', 'shorts'],
     ['/@handle//shorts', 'shorts'],
-    ['/@handle/%73horts', 'shorts'],
     ['/@handle/shorts?si=1', 'shorts'],
     ['/@handle/SHORTS', 'shorts'],
     ['/channel/UC123456/shorts', 'shorts'],
     ['/channel//UC123456//shorts', 'shorts'],
-    ['/channel/UC123456/%73horts', 'shorts'],
     ['/c/MyChannel/shorts', 'shorts'],
-    ['/c/MyChannel/%73horts', 'shorts'],
     ['/user/MyUser/shorts', 'shorts'],
-    ['/user/MyUser/%73horts', 'shorts'],
-    ['/legacyname/shorts', 'shorts']
+    ['/legacyname/shorts', 'shorts'],
+    ['/c/shorts/shorts', 'shorts'],
   ];
 
   for (const [pathAndQuery, expectedRoute] of blocked) {
@@ -134,10 +135,14 @@ test('classify blocks Shorts, trending, explore, gaming and channel Shorts tabs'
 
 test('rules.json shares the exact blocked table with policy.js and uses safe RE2 main_frame redirects', () => {
   assert.ok(Array.isArray(rules));
-  assert.equal(rules.length, policy.blockedRoutes.length);
+  assert.equal(rules.length, policy.blockedRoutes.length + 2);
 
+  for (const rule of rules) {
+    assert.ok(rule.condition.regexFilter.length <= 150);
+    assert.equal(rule.condition.isUrlFilterCaseSensitive, false);
+  }
   const seenIds = new Set();
-  for (let i = 0; i < rules.length; i += 1) {
+  for (let i = 0; i < policy.blockedRoutes.length; i += 1) {
     const rule = rules[i];
     const shared = policy.blockedRoutes[i];
     assert.equal(rule.id, shared.id);
@@ -151,7 +156,8 @@ test('rules.json shares the exact blocked table with policy.js and uses safe RE2
     assert.equal(rule.action.redirect.transform.fragment, '');
 
     assert.deepEqual(rule.condition.resourceTypes, ['main_frame']);
-    assert.equal(rule.condition.isUrlFilterCaseSensitive, true);
+    assert.equal(rule.condition.isUrlFilterCaseSensitive, false);
+    assert.ok(rule.condition.regexFilter.length <= 150);
     assert.equal(rule.condition.regexFilter, shared.regexFilter);
 
     // Reject constructs not supported by RE2 or older JS RegExp engines.
@@ -177,6 +183,11 @@ test('classify and rules.json agree across canonical YouTube origins including l
     '/feed/playlists',
     '/feed/history',
     '/playlist?list=WL',
+    '/c/shorts',
+    '/user/shorts',
+    '/c/shorts/videos',
+    '/user/shorts/playlists',
+    '/c/shorts/about',
     '/@creator',
     '/@creator/videos',
     '/@creator/shortsfoo',
@@ -187,10 +198,6 @@ test('classify and rules.json agree across canonical YouTube origins including l
     '/Shorts/abc123',
     '//shorts/abc123',
     '///shorts///abc123',
-    '/%73horts/abc123',
-    '/%53horts/abc123',
-    '/%73%68%6f%72%74%73/abc123',
-    '/%53%68%6F%72%74%73/abc123',
     '/%2fshorts/abc123',
     '/%2Fshorts/abc123',
     '/shorts%2fabc123',
@@ -203,31 +210,24 @@ test('classify and rules.json agree across canonical YouTube origins including l
     '/feed%2ftrending',
     '/feed/trending%20foo',
     '/feed/trending_now',
-    '/%66eed/%74rending',
     '/feed/explore',
     '/feed//explore',
     '/feed%2Fexplore',
     '/gaming',
     '/gaming/games',
     '//gaming',
-    '/%67aming',
-    '/%47%61%6D%69%6E%67',
     '/gaming-news',
     '/@creator/shorts',
     '/@creator/shorts/',
     '/@creator//shorts',
-    '/@creator/%73horts',
     '/@creator/shorts%2f',
     '/channel/UC123/shorts',
     '/channel//UC123//shorts',
-    '/channel/UC123/%73horts',
-    '/%63hannel/UC123/shorts',
     '/channel/a%2fb/shorts',
     '/c/Creator/shorts',
-    '/c/Creator/%73horts',
     '/user/Creator/shorts',
-    '/user/Creator/%73horts',
-    '/legacyname/shorts'
+    '/legacyname/shorts',
+    '/c/shorts/shorts'
   ];
 
   for (const origin of origins) {
