@@ -3,6 +3,8 @@ globalThis.SocialLite.policies ??= {};
 
 globalThis.SocialLite.policies.facebook = {
   fallback: '/messages/',
+  signIn: '/login/',
+  itemParams: ['fbid', 'id', 'story_fbid', 'v'],
   classify(url) {
     if (url.hostname === 'accountscenter.facebook.com') return { allowed: true, route: 'auth' };
     if (['l.facebook.com', 'lm.facebook.com'].includes(url.hostname)) return { allowed: true, route: 'external' };

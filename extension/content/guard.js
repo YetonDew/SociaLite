@@ -6,21 +6,34 @@
   const entryKey = 'sociallite-entry-redirect';
   const clickWindow = 2_000;
   const grantWindow = 15_000;
+  const signInWait = 5_000;
   const scrollKeys = new Set(['arrowup', 'arrowdown', 'pageup', 'pagedown', 'j', 'k']);
 
   function isRecent(time, now, duration) {
     return Number.isFinite(time) && time <= now && now - time <= duration;
   }
 
-  function sameAddress(first, second) {
-    return first?.split('#', 1)[0] === second.split('#', 1)[0];
+  // The part of an address that identifies an item. Other parameters, the fragment and any
+  // credentials are never compared, stored or forwarded, because they can hold private values.
+  function itemAddress(url) {
+    const item = new URL(url.origin + url.pathname + url.search);
+    for (const name of [...item.searchParams.keys()]) {
+      if (!policy.itemParams?.includes(name)) item.searchParams.delete(name);
+    }
+    // Sorting also gives equal values the same encoding.
+    item.searchParams.sort();
+    return item.href;
+  }
+
+  function sameItem(first, second) {
+    return itemAddress(first) === itemAddress(second);
   }
 
   function matchesGrant(grant, url, now, committed) {
     if (!grant) return false;
-    if (grant.time === null) return sameAddress(grant.url, url.href);
+    if (grant.time === null) return grant.url === itemAddress(url);
     // At commit, the server may have redirected the granted address.
-    return isRecent(grant.time, now, grantWindow) && (committed || sameAddress(grant.url, url.href));
+    return isRecent(grant.time, now, grantWindow) && (committed || grant.url === itemAddress(url));
   }
 
   function linkAction(result, { shared, sameItem, fromAuth, trustedChat, sameOrigin, otherContext }) {
@@ -50,6 +63,7 @@
   let currentRoute;
   let entryPasswordField;
   let returnedToEntry = false;
+  let signInTimer;
   let domReady = document.readyState === 'complete';
   let shared = false;
   let lockScroll = false;
@@ -99,7 +113,7 @@
   }
 
   function fallbackUrl() {
-    const base = currentRoute === 'auth' ? `https://www.${domain}` : location.href;
+    const base = currentRoute === 'auth' ? `https://www.${domain}` : currentUrl.origin;
     return new URL(policy.fallback, base);
   }
 
@@ -129,17 +143,31 @@
     return Boolean(entryPasswordField);
   }
 
+  function stopWaiting() {
+    returnedToEntry = false;
+    clearTimeout(signInTimer);
+    signInTimer = undefined;
+  }
+
   function updateEntry() {
     const passwordPresent = hasPasswordField();
     showCover(!passwordPresent);
-    if (passwordPresent) returnedToEntry = false;
-    // While signed out, the site can send the messages address back here before its form
-    // exists. Stay covered and wait for the form instead of redirecting forever.
-    if (!passwordPresent && domReady && !returnedToEntry) {
-      entryObserver.disconnect();
-      writeRecord(entryKey, { url: location.href, time: Date.now() });
-      replaceWithFallback();
+    if (passwordPresent) {
+      stopWaiting();
+      return;
     }
+    if (!domReady) return;
+    // While signed out, the site can send the messages address back here before its form
+    // exists. Wait for the form, then use the sign-in page, instead of redirecting forever.
+    if (returnedToEntry) {
+      signInTimer ??= setTimeout(() => {
+        location.replace(new URL(policy.signIn, currentUrl.origin).href);
+      }, signInWait);
+      return;
+    }
+    entryObserver.disconnect();
+    writeRecord(entryKey, { url: currentUrl.origin, time: Date.now() });
+    replaceWithFallback();
   }
 
   const entryObserver = new MutationObserver(updateEntry);
@@ -147,9 +175,9 @@
   function onCommit({ persisted = false } = {}) {
     const url = new URL(location.href);
     const result = policy.classify(url);
-    const changedAddress = !sameAddress(currentUrl?.href, url.href);
+    const changedAddress = currentUrl?.href.split('#', 1)[0] !== url.href.split('#', 1)[0];
     // A non-cancelable navigation may still commit after leaving a shared view.
-    const leftShared = shared && changedAddress;
+    const leftShared = shared && !sameItem(currentUrl, url);
     currentUrl = url;
     currentRoute = result.route;
     if (changedAddress || persisted) lastChatClick = undefined;
@@ -159,7 +187,7 @@
     shared = Boolean(result.shareable && !leftShared && matchesGrant(grant, url, Date.now(), true));
     if (shared && grant.time !== null) {
       // A null time binds the one-use grant to this address for reloads.
-      shared = writeGrant({ url: url.href, time: null });
+      shared = writeGrant({ url: itemAddress(url), time: null });
     } else if (!shared && (changedAddress || persisted) && grant) {
       writeGrant(null);
     }
@@ -175,7 +203,8 @@
       backLink?.remove();
     }
     const isEntry = result.route === 'entry';
-    returnedToEntry = isEntry && isRecent(readRecord(entryKey)?.time, Date.now(), grantWindow);
+    if (!isEntry) stopWaiting();
+    else if (isRecent(readRecord(entryKey)?.time, Date.now(), grantWindow)) returnedToEntry = true;
     writeRecord(entryKey, null);
     if (isEntry) {
       entryObserver.observe(root, { subtree: true, childList: true, attributeFilter: ['type'] });
@@ -206,7 +235,7 @@
       Boolean(target && !['_self', '_top', '_parent'].includes(target.toLowerCase()));
     const sameOrigin = url?.origin === currentUrl.origin;
     const action = linkAction(result, {
-      shared, sameItem: sameAddress(url?.href, currentUrl.href), fromAuth: currentRoute === 'auth',
+      shared, sameItem: Boolean(result) && sameItem(url, currentUrl), fromAuth: currentRoute === 'auth',
       trustedChat, sameOrigin, otherContext
     });
     if (action === 'allow') {
@@ -219,7 +248,7 @@
       return;
     }
     // The grant is stored in this origin's sessionStorage.
-    const destination = sameOrigin ? url : new URL(currentUrl.origin + url.pathname + url.search + url.hash);
+    const destination = new URL(itemAddress(new URL(currentUrl.origin + url.pathname + url.search)));
     if (!sameOrigin && !classify(destination)?.shareable) {
       cancelLink(event);
       return;
@@ -238,7 +267,7 @@
     const entryVerified = currentRoute === 'entry' && hasPasswordField();
     const action = navigationAction(result, {
       shared,
-      sameItem: sameAddress(url.href, currentUrl.href),
+      sameItem: sameItem(url, currentUrl),
       fromAuth: currentRoute === 'auth' || entryVerified,
       entryVerified,
       granted: result.shareable && matchesGrant(readGrant(), url, now, false),
@@ -246,7 +275,7 @@
         ['push', 'replace'].includes(event.navigationType) && isRecent(lastChatClick, now, clickWindow)
     });
     if (action === 'allow') return;
-    if (action === 'grant' && writeGrant({ url: url.href, time: now })) return;
+    if (action === 'grant' && writeGrant({ url: itemAddress(url), time: now })) return;
 
     if (event.cancelable) {
       event.preventDefault();
@@ -260,9 +289,11 @@
   function onScroll(event) {
     if (!lockScroll) return;
     if (event.type === 'keydown') {
-      if (event.ctrlKey || event.metaKey || event.altKey || !scrollKeys.has(event.key.toLowerCase())) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      // Leave before reading the key, so nothing typed in a reply is ever seen.
       const target = event.composedPath()[0];
       if (target?.isContentEditable || target?.matches?.('input, textarea')) return;
+      if (!scrollKeys.has(event.key.toLowerCase())) return;
     }
     event.preventDefault();
     event.stopImmediatePropagation();

@@ -109,6 +109,39 @@ for (const [name, file] of [['ready', 'sign-in.html'], ['late', 'late-sign-in.ht
   });
 }
 
+test('signed out, a page at / without a form leads to the sign-in page', async () => {
+  const h = await createHarness({ fixtures: [
+    { host, path: '/direct/inbox/', redirect: '/' },
+    { host, path: '/', file: 'regression/no-form.html' },
+    { host, path: '/accounts/login/', file: 'regression/sign-in.html' }
+  ] });
+  try {
+    const page = await h.context.newPage();
+    await page.goto(origin + '/').catch(() => {});
+    await expect(page).toHaveURL(origin + '/accounts/login/', { timeout: 8000 });
+    await expect(page.locator('input[type=password]')).toBeVisible();
+  } finally { await h.close(); }
+});
+
+test('the YouTube home ignores a page base address and other YouTube hosts stay untouched', async () => {
+  const h = await createHarness({ fixtures: [{ host: 'www.youtube.com', path: '/', file: 'regression/base.html' }] });
+  try {
+    const page = await h.context.newPage();
+    await page.goto('https://www.youtube.com/');
+    const home = page.locator('#sociallite-youtube-home');
+    for (const link of await home.locator('a').all()) {
+      expect(await link.evaluate(node => node.href)).toMatch(/^https:\/\/www\.youtube\.com\//);
+    }
+    await home.locator('input').fill('cats');
+    await home.locator('input').press('Enter');
+    await expect(page).toHaveURL('https://www.youtube.com/results?search_query=cats');
+    await page.goto('https://music.youtube.com/');
+    await expect(page.locator('#content')).toBeVisible();
+    await expect(home).toHaveCount(0);
+    expect(h.unexpected).toEqual([]);
+  } finally { await h.close(); }
+});
+
 test('the site switches work from the popup and survive a browser worker restart', async () => {
   const h = await createHarness();
   try {

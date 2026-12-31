@@ -8,6 +8,8 @@ const origin = 'https://www.example.test';
 const absolute = path => new URL(path, origin).href;
 const policy = {
   fallback: '/chat',
+  signIn: '/login',
+  itemParams: ['media'],
   classify(url) {
     if (url.hostname === 'accounts.example.test') return { allowed: true, route: 'auth' };
     if (url.pathname === '/') return { allowed: false, route: 'entry' };
@@ -47,6 +49,7 @@ function start(path, options = {}) {
   const replacements = [];
   const assignments = [];
   const observers = [];
+  const timers = new Map();
   let now = options.now ?? 100_000;
   let back;
   let display = options.display ?? '';
@@ -113,6 +116,8 @@ function start(path, options = {}) {
   }
   runInNewContext(source, {
     Date: { now: () => now },
+    setTimeout(callback) { timers.set(timers.size + 1, callback); return timers.size; },
+    clearTimeout(id) { timers.delete(id); },
     MutationObserver: class {
       constructor(callback) { observers.push({ callback, observer: this }); }
       observe() { this.active = true; }
@@ -137,6 +142,7 @@ function start(path, options = {}) {
     tick(milliseconds) { now += milliseconds; },
     insertRoot() { document.documentElement = root; mutate(); },
     mutate,
+    runTimers() { for (const callback of timers.values()) callback(); timers.clear(); },
     passwordField(input) {
       if (document.passwordField) document.passwordField.isConnected = false;
       if (input) input.isConnected = true;
@@ -307,11 +313,20 @@ test('waits for a late sign-in form when the messages address returns to the ent
   const returned = start('/', { store });
   assert.deepEqual(returned.replacements, []);
   assert.equal(returned.attributes.has('data-sociallite-cover'), true);
+  returned.commit('/');
+  assert.deepEqual(returned.replacements, []);
   returned.passwordField({ type: 'password' });
+  returned.runTimers();
+  assert.deepEqual(returned.replacements, []);
   assert.equal(returned.attributes.has('data-sociallite-cover'), false);
   returned.passwordField(null);
   assert.equal(returned.attributes.has('data-sociallite-cover'), true);
   assert.deepEqual(returned.replacements, [absolute('/chat')]);
+
+  const noForm = start('/', { store: new Map([...store]) });
+  assert.deepEqual(noForm.replacements, []);
+  noForm.runTimers();
+  assert.deepEqual(noForm.replacements, [absolute('/login')]);
 
   // Reaching the messages ends the wait, so a later visit redirects at once.
   start('/chat', { store });
@@ -375,8 +390,8 @@ test('opens shared links targeting another context in the same tab', () => {
 test('opens trusted same-site links on the chat origin with a grant', () => {
   for (const host of ['https://example.test', 'https://m.example.test', 'http://www.example.test']) {
     const guard = start('/chat');
-    const path = '/item/1?media=42#player';
-    const href = host + path;
+    const path = '/item/1?media=42';
+    const href = `${host.replace('://', '://user:secret@')}/item/1?token=secret&media=42#secret`;
     assert.equal(guard.click(href, { isTrusted: false }).prevented, true);
     assert.equal(guard.store.size, 0);
     assert.deepEqual(guard.assignments, []);
@@ -504,6 +519,34 @@ test('keeps a shared grant through fragment changes and distinguishes query valu
   assert.deepEqual(reload.replacements, [absolute('/chat'), absolute('/chat')]);
 });
 
+test('stores and compares only the part of an address that identifies an item', () => {
+  const saved = guard => JSON.stringify([...guard.store.values()]);
+  const guard = start('/chat');
+  guard.click(`${origin.replace('://', '://user:secret@')}/item/1?media=42&token=secret#secret`);
+  assert.deepEqual([...guard.store.values()].map(JSON.parse), [{ url: absolute('/item/1?media=42'), time: 100_000 }]);
+  assert.equal(guard.navigate('/item/1?media=42&token=secret').prevented, false);
+  guard.commit('/item/1?media=42&token=secret#secret');
+  assert.equal(guard.attributes.get('data-sociallite-view'), 'shared');
+  assert.doesNotMatch(saved(guard), /secret/);
+  guard.commit('/item/1?media=42&slide=2');
+  assert.equal(guard.attributes.get('data-sociallite-view'), 'shared');
+
+  const reload = start('/item/1?token=x&media=%34%32', { store: guard.store });
+  assert.equal(reload.attributes.get('data-sociallite-view'), 'shared');
+
+  const thread = start('/chat?thread=1');
+  assert.equal(thread.click('mailto:someone@example.test').prevented, false);
+  thread.commit('/chat?thread=2');
+  assert.equal(thread.navigate('/item/1').prevented, true);
+
+  const site = start('/chat');
+  site.click(null);
+  assert.equal(site.navigate('/item/1?token=secret').prevented, false);
+  assert.equal(site.store.size, 1);
+  assert.doesNotMatch(saved(site), /secret/);
+  assert.doesNotMatch(saved(start('/?token=secret')), /secret/);
+});
+
 test('locks only the scrolling inputs for views that request it', () => {
   for (const locked of [true, false]) {
     const guard = start('/chat');
@@ -539,6 +582,10 @@ test('preserves shared-view typing and modified keyboard shortcuts', () => {
   const editable = { isContentEditable: true };
   const edit = guard.window.emit('keydown', { key: 'ArrowDown', composedPath: () => [editable] });
   assert.equal(edit.prevented, false);
+  guard.window.emit('keydown', {
+    key: { toLowerCase() { assert.fail('Read a key typed into a field'); } },
+    composedPath: () => [editable]
+  });
   assert.equal(edit.stopped, false);
 
   for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {

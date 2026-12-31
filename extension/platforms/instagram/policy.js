@@ -3,6 +3,7 @@ globalThis.SocialLite.policies ??= {};
 
 globalThis.SocialLite.policies.instagram = {
   fallback: '/direct/inbox/',
+  signIn: '/accounts/login/',
   classify(url) {
     if (url.hostname === 'accountscenter.instagram.com') return { allowed: true, route: 'auth' };
     if (url.hostname === 'l.instagram.com') return { allowed: true, route: 'external' };

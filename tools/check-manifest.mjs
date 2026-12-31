@@ -6,6 +6,13 @@ const ALLOWED_PERMISSIONS = new Set([
   'scripting',
   'declarativeNetRequestWithHostAccess'
 ]);
+// Anything else, such as externally_connectable, web_accessible_resources or
+// content_security_policy, could widen what the extension exposes.
+const ALLOWED_FIELDS = new Set([
+  'manifest_version', 'name', 'version', 'description', 'icons', 'minimum_chrome_version',
+  'permissions', 'optional_permissions', 'host_permissions', 'optional_host_permissions',
+  'background', 'action', 'content_scripts', 'declarative_net_request'
+]);
 const ALLOWED_ROOTS = ['facebook.com', 'instagram.com', 'youtube.com'];
 
 function isAllowedHost(host) {
@@ -42,6 +49,9 @@ export function checkManifest(manifest) {
     return ['manifest must be an object'];
   }
   if (manifest.manifest_version !== 3) problems.push('manifest_version must be 3');
+  for (const field of Object.keys(manifest)) {
+    if (!ALLOWED_FIELDS.has(field)) problems.push(`${field} is not an allowed field`);
+  }
 
   for (const field of ['permissions', 'optional_permissions']) {
     if (manifest[field] === undefined) continue;
@@ -65,21 +75,6 @@ export function checkManifest(manifest) {
       if (!entry || typeof entry !== 'object' || !Array.isArray(entry.matches)) {
         problems.push(`content_scripts[${index}].matches must be an array`);
       } else addHostProblems(problems, entry.matches, `content_scripts[${index}].matches`);
-    });
-  }
-  for (const field of ['externally_connectable', 'web_accessible_resources']) {
-    if (manifest[field] === undefined) continue;
-    if (field === 'externally_connectable') {
-      if (!manifest[field] || typeof manifest[field] !== 'object' || Array.isArray(manifest[field])) {
-        problems.push('externally_connectable.matches must be an array');
-      } else if (manifest[field].matches !== undefined) {
-        addHostProblems(problems, manifest[field].matches, 'externally_connectable.matches');
-      }
-    } else if (!Array.isArray(manifest[field])) problems.push('web_accessible_resources must be an array');
-    else manifest[field].forEach((entry, index) => {
-      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-        problems.push(`web_accessible_resources[${index}].matches must be an array`);
-      } else if (entry.matches !== undefined) addHostProblems(problems, entry.matches, `web_accessible_resources[${index}].matches`);
     });
   }
   return problems;

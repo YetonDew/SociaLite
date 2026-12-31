@@ -46,13 +46,13 @@ globalThis.SocialLite.policies.instagram = {
 
 **Shared view.** The only way to open a shareable address is from a chat:
 1. Network rules let shareable addresses load, because only the page can know where the click came from.
-2. When the current route is a chat and the user (a trusted event) opens a shareable link, the guard stores a grant in `sessionStorage`: the target URL and the time. If the link targets a new tab, the guard opens it in the same tab, so Back returns to the chat. If the site itself navigates to a shareable address within 2 seconds of a trusted click in a chat, that counts too.
+2. When the current route is a chat and the user (a trusted event) opens a shareable link, the guard stores a grant in `sessionStorage`: the item's address and the time. The address keeps only the path and the parameters named in the policy's `itemParams`; tracking values, tokens, fragments and credentials are dropped. If the link targets a new tab, the guard opens it in the same tab, so Back returns to the chat. If the site itself navigates to a shareable address within 2 seconds of a trusted click in a chat, that counts too.
 3. A grant is used by the first shareable page that commits within 15 seconds, which allows for `/share/` redirects, and is then tied to that address. A reload of it still works.
 4. A granted page gets `data-sociallite-view="shared"` and a small "Back to messages" link from the guard. With `lockScroll`, wheel, touch-move, arrow up/down, Page Up/Down, J and K are cancelled; play, pause and volume still work.
 5. From a shared view, any navigation to a blocked address, including another shareable one, goes to the fallback.
 6. Without a grant, a shareable address is covered and replaced with the fallback, like any blocked one.
 
-`sessionStorage` holds only that address and time. Site CSS hides suggestions, next/previous controls and comments' profile links under `html[data-sociallite-view="shared"]`.
+`sessionStorage` holds only that address and time, plus a similar short-lived record of a redirect from `/` that prevents redirect loops while signed out. Site CSS hides suggestions, next/previous controls and comments' profile links under `html[data-sociallite-view="shared"]`.
 
 **Settings.** `chrome.storage.local` holds `{ settings: { version: 1, enabled: { facebook, instagram, youtube } } }`. A missing or invalid value means enabled.
 
@@ -66,7 +66,7 @@ globalThis.SocialLite.policies.instagram = {
 - **YouTube: blocklist.** `/shorts/*` is redirected. Home stays reachable: its feed is hidden and `page.js` shows the minimal home in a shadow root. Hiding the end screen does not stop autoplay, so the module also switches YouTube's autoplay control off and tests that playback stops at the end. Playlists still advance.
 
 ## Permissions
-`storage`, `scripting`, `declarativeNetRequestWithHostAccess`, and hosts for facebook.com, instagram.com and youtube.com only. No `tabs`, `webRequest`, `cookies`, `history` or `<all_urls>`. `tools/check-manifest.mjs` enforces the list.
+`storage`, `scripting`, `declarativeNetRequestWithHostAccess`, and hosts for facebook.com, instagram.com (with subdomains) and youtube.com (bare, `www` and `m`). No `tabs`, `webRequest`, `cookies`, `history` or `<all_urls>`. `tools/check-manifest.mjs` enforces the list.
 
 ## Testing
 Unit tests use `node:test`. Browser tests use synthetic fixtures served by a local HTTPS server under the real hostnames (`--host-resolver-rules`), in a temporary profile. Checks against signed-in accounts are manual. Fixtures never contain pages saved from a real account.

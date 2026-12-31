@@ -13,20 +13,17 @@ const valid = {
   permissions: ['storage', 'scripting', 'declarativeNetRequestWithHostAccess'],
   optional_permissions: ['storage'],
   host_permissions: ['https://facebook.com/*', 'https://*.instagram.com/*', 'https://youtube.com/*'],
-  content_scripts: [{ matches: ['https://www.facebook.com/*'], js: ['x.js'] }],
-  externally_connectable: { matches: ['https://instagram.com/*'] },
-  web_accessible_resources: [{ resources: ['x.css'], matches: ['https://*.youtube.com/*'] }]
+  content_scripts: [{ matches: ['https://www.facebook.com/*'], js: ['x.js'] }]
 };
 
 test('accepts permitted permissions and hosts', () => assert.deepEqual(checkManifest(valid), []));
 
-test('accepts externally_connectable restricted by ids without matches', () => {
-  assert.deepEqual(checkManifest({ ...valid, externally_connectable: { ids: ['abcdefghijklmnopabcdefghijklmnop'] } }), []);
-});
-
-test('accepts web accessible resources restricted by extension IDs', () => {
-  assert.deepEqual(checkManifest({ ...valid, web_accessible_resources: [{ resources: ['x.css'], extension_ids: ['abcdefghijklmnopabcdefghijklmnop'] }] }), []);
-  assert.equal(checkManifest({ ...valid, web_accessible_resources: [null, { matches: 'bad' }] }).length, 2);
+test('rejects fields that could widen what the extension exposes', () => {
+  for (const extra of [
+    { externally_connectable: { ids: ['*'] } },
+    { web_accessible_resources: [{ resources: ['popup/popup.html'], extension_ids: ['*'] }] },
+    { content_security_policy: { extension_pages: "script-src 'self'" } }
+  ]) assert.equal(checkManifest({ ...valid, ...extra }).length, 1);
 });
 
 test('rejects file patterns even when their host looks permitted', () => {

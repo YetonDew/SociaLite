@@ -4,7 +4,7 @@ const ids = ['facebook', 'instagram', 'youtube'];
 const names = { facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube' };
 let settings = normalizeSettings();
 let applied;
-let activeTab;
+let activeTabId;
 const pending = new Map();
 let queue = Promise.resolve();
 let applyTimer;
@@ -26,7 +26,7 @@ function render() {
     if (status.textContent !== text) status.textContent = text;
   }
   const ready = ids.every((id) => applied?.version === 1 && typeof applied.enabled?.[id] === 'boolean' && applied.enabled[id] === settings.enabled[id]);
-  document.getElementById('reload').disabled = pending.size > 0 || !ready || !activeTab;
+  document.getElementById('reload').disabled = pending.size > 0 || !ready || !activeTabId;
   if (ready) {
     clearTimeout(applyTimer);
     applyTimer = undefined;
@@ -83,9 +83,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 document.getElementById('reload').addEventListener('click', async () => {
-  if (!activeTab) return;
+  if (!activeTabId) return;
   if (errorKind === 'reload') showError('', undefined);
-  try { await chrome.tabs.reload(activeTab.id); }
+  try { await chrome.tabs.reload(activeTabId); }
   catch { if (errorKind !== 'save') showError('Could not reload this tab.', 'reload'); }
 });
 
@@ -93,7 +93,7 @@ try {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   const tab = tabs[0];
   const url = new URL(tab?.url);
-  if (['http:', 'https:'].includes(url.protocol) && ids.some((id) => url.hostname === `${id}.com` || url.hostname.endsWith(`.${id}.com`))) activeTab = tab;
+  if (['http:', 'https:'].includes(url.protocol) && ids.some((id) => url.hostname === `${id}.com` || url.hostname.endsWith(`.${id}.com`))) activeTabId = tab.id;
 } catch { /* No supported active tab. */ }
 try { await refresh(); }
 catch { if (errorKind !== 'save') showError('Could not refresh settings. Please try again.', 'refresh'); }

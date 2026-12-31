@@ -113,6 +113,11 @@
       overflow: hidden; clip: rect(0, 0, 0, 0); }
   `;
 
+  // A <base> element in the page must not redirect these addresses.
+  function absoluteUrl(path) {
+    return location.origin + path;
+  }
+
   function getPageLanguage() {
     const root = document.documentElement;
     if (!root) return 'en';
@@ -148,7 +153,7 @@
 
     const form = document.createElement('form');
     form.setAttribute('role', 'search');
-    form.action = '/results';
+    form.action = absoluteUrl('/results');
     form.method = 'get';
 
     const label = document.createElement('label');
@@ -175,7 +180,7 @@
         input.focus();
         return;
       }
-      location.assign(target);
+      location.assign(absoluteUrl(target));
     });
 
     form.appendChild(label);
@@ -187,7 +192,7 @@
 
     for (const item of HOME_LINKS) {
       const link = document.createElement('a');
-      link.href = item.href;
+      link.href = absoluteUrl(item.href);
       link.textContent = labels.links[item.id];
       nav.appendChild(link);
     }
