@@ -1,0 +1,13 @@
+:root { color-scheme: light dark; font: 15px system-ui, sans-serif; }
+body { margin: 0; min-width: 290px; }
+main { padding: 18px; }
+h1 { font-size: 1.3rem; margin: 0; }
+p { line-height: 1.4; }
+.site { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid GrayText; }
+label { cursor: pointer; }
+input { accent-color: #376fd0; width: 18px; height: 18px; vertical-align: middle; }
+.site span { font-size: .85rem; }
+button { font: inherit; padding: 7px 12px; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+#error { color: light-dark(#a00000, #ffaaaa); }

@@ -1,1 +1,24 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SocialLite</title></head><body></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SocialLite</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <main>
+    <h1>SocialLite</h1>
+    <p>Choose where SocialLite is active.</p>
+    <div id="sites">
+      <div class="site"><label><input type="checkbox" id="facebook" aria-describedby="facebook-status"> Facebook</label><span id="facebook-status" role="status"></span></div>
+      <div class="site"><label><input type="checkbox" id="instagram" aria-describedby="instagram-status"> Instagram</label><span id="instagram-status" role="status"></span></div>
+      <div class="site"><label><input type="checkbox" id="youtube" aria-describedby="youtube-status"> YouTube</label><span id="youtube-status" role="status"></span></div>
+    </div>
+    <p id="reload-message">Reload an open site to apply its current protection.</p>
+    <button id="reload" type="button" disabled>Reload current tab</button>
+    <p id="error" role="alert"></p>
+  </main>
+</body>
+</html>
