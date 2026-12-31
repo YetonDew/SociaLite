@@ -1,0 +1,154 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "path": "/",
+          "query": "",
+          "fragment": ""
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.|m\\.)?youtube\\.com(?::[0-9]+)?(?:/|%2[fF])+(?:[sS]|%[57]3)(?:[hH]|%[46]8)(?:[oO]|%[46][fF])(?:[rR]|%[57]2)(?:[tT]|%[57]4)(?:[sS]|%[57]3)(?:[/?#]|%2[fF]|$)",
+      "resourceTypes": ["main_frame"],
+      "isUrlFilterCaseSensitive": true
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "path": "/",
+          "query": "",
+          "fragment": ""
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.|m\\.)?youtube\\.com(?::[0-9]+)?(?:/|%2[fF])+[fF][eE][eE][dD](?:/|%2[fF])+[tT][rR][eE][nN][dD][iI][nN][gG](?:[/?#]|%2[fF]|$)",
+      "resourceTypes": ["main_frame"],
+      "isUrlFilterCaseSensitive": true
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "path": "/",
+          "query": "",
+          "fragment": ""
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.|m\\.)?youtube\\.com(?::[0-9]+)?(?:/|%2[fF])+[fF][eE][eE][dD](?:/|%2[fF])+[eE][xX][pP][lL][oO][rR][eE](?:[/?#]|%2[fF]|$)",
+      "resourceTypes": ["main_frame"],
+      "isUrlFilterCaseSensitive": true
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "path": "/",
+          "query": "",
+          "fragment": ""
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.|m\\.)?youtube\\.com(?::[0-9]+)?(?:/|%2[fF])+(?:[gG]|%[46]7)(?:[aA]|%[46]1)(?:[mM]|%[46][dD])(?:[iI]|%[46]9)(?:[nN]|%[46][eE])(?:[gG]|%[46]7)(?:[/?#]|%2[fF]|$)",
+      "resourceTypes": ["main_frame"],
+      "isUrlFilterCaseSensitive": true
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "path": "/",
+          "query": "",
+          "fragment": ""
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.|m\\.)?youtube\\.com(?::[0-9]+)?(?:/|%2[fF])+[^/?#]+(?:/|%2[fF])+(?:[sS]|%[57]3)(?:[hH]|%[46]8)(?:[oO]|%[46][fF])(?:[rR]|%[57]2)(?:[tT]|%[57]4)(?:[sS]|%[57]3)(?:[/?#]|%2[fF]|$)",
+      "resourceTypes": ["main_frame"],
+      "isUrlFilterCaseSensitive": true
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "path": "/",
+          "query": "",
+          "fragment": ""
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.|m\\.)?youtube\\.com(?::[0-9]+)?(?:/|%2[fF])+[cC][hH][aA][nN][nN][eE][lL](?:/|%2[fF])+[^/?#]+(?:/|%2[fF])+(?:[sS]|%[57]3)(?:[hH]|%[46]8)(?:[oO]|%[46][fF])(?:[rR]|%[57]2)(?:[tT]|%[57]4)(?:[sS]|%[57]3)(?:[/?#]|%2[fF]|$)",
+      "resourceTypes": ["main_frame"],
+      "isUrlFilterCaseSensitive": true
+    }
+  },
+  {
+    "id": 7,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "path": "/",
+          "query": "",
+          "fragment": ""
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.|m\\.)?youtube\\.com(?::[0-9]+)?(?:/|%2[fF])+[cC](?:/|%2[fF])+[^/?#]+(?:/|%2[fF])+(?:[sS]|%[57]3)(?:[hH]|%[46]8)(?:[oO]|%[46][fF])(?:[rR]|%[57]2)(?:[tT]|%[57]4)(?:[sS]|%[57]3)(?:[/?#]|%2[fF]|$)",
+      "resourceTypes": ["main_frame"],
+      "isUrlFilterCaseSensitive": true
+    }
+  },
+  {
+    "id": 8,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "path": "/",
+          "query": "",
+          "fragment": ""
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https?://(?:www\\.|m\\.)?youtube\\.com(?::[0-9]+)?(?:/|%2[fF])+[uU][sS][eE][rR](?:/|%2[fF])+[^/?#]+(?:/|%2[fF])+(?:[sS]|%[57]3)(?:[hH]|%[46]8)(?:[oO]|%[46][fF])(?:[rR]|%[57]2)(?:[tT]|%[57]4)(?:[sS]|%[57]3)(?:[/?#]|%2[fF]|$)",
+      "resourceTypes": ["main_frame"],
+      "isUrlFilterCaseSensitive": true
+    }
+  }
+]

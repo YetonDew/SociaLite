@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-sociallite-route="home">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Synthetic YouTube Fixture</title>
+    <link rel="stylesheet" href="../../../extension/platforms/youtube/filter.css" />
+  </head>
+  <body>
+    <ytd-consent-bump-v2-lightbox role="dialog" id="consent-dialog" style="position: fixed; z-index: 2200">
+      <button type="button">Accept</button>
+    </ytd-consent-bump-v2-lightbox>
+
+    <!-- Home feed (must be hidden on route="home" and replaced by shadow-root minimal home) -->
+    <ytd-browse page-subtype="home">
+      <div id="primary">
+        <div id="contents">
+          <ytd-feed-filter-chip-bar-renderer>Recommended chips</ytd-feed-filter-chip-bar-renderer>
+          <ytd-rich-grid-renderer>
+            <ytd-rich-item-renderer>
+              <a href="/watch?v=home1">Home Recommendation</a>
+            </ytd-rich-item-renderer>
+          </ytd-rich-grid-renderer>
+        </div>
+      </div>
+    </ytd-browse>
+
+    <!-- Navigation entries -->
+    <nav aria-label="Synthetic sidebar">
+      <ytd-guide-entry-renderer>
+        <a href="/feed/subscriptions">Subscriptions</a>
+      </ytd-guide-entry-renderer>
+      <ytd-guide-entry-renderer>
+        <a href="/shorts">Shorts</a>
+      </ytd-guide-entry-renderer>
+      <ytd-guide-entry-renderer>
+        <a href="/feed/trending">Trending</a>
+      </ytd-guide-entry-renderer>
+      <ytd-guide-entry-renderer>
+        <a href="/feed/explore">Explore</a>
+      </ytd-guide-entry-renderer>
+      <ytd-guide-entry-renderer>
+        <a href="/gaming">Gaming</a>
+      </ytd-guide-entry-renderer>
+    </nav>
+
+    <!-- Channel Shorts tab -->
+    <div role="tablist">
+      <yt-tab-shape tab-title="Videos">
+        <a role="tab" href="/@synthetic/videos">Videos</a>
+      </yt-tab-shape>
+      <yt-tab-shape tab-title="Shorts">
+        <a role="tab" href="/@synthetic/shorts">Shorts</a>
+      </yt-tab-shape>
+    </div>
+
+    <!-- Mixed search shelves: regular results must remain visible while each entire Shorts card is hidden -->
+    <main id="search-results">
+      <ytd-search>
+        <ytd-item-section-renderer>
+          <div id="contents">
+            <ytd-video-renderer id="regular-result">
+              <a href="/watch?v=regular1">Regular Search Video</a>
+              <span class="meta">12K views</span>
+            </ytd-video-renderer>
+
+            <ytd-shelf-renderer id="mixed-ytd-shelf">
+              <div id="dismissible">
+                <h2 id="shelf-title">Mixed Results Shelf</h2>
+                <div id="items">
+                  <div class="regular-card" id="mixed-shelf-regular">
+                    <a href="/watch?v=regular2">Regular Video In Shelf</a>
+                    <span class="meta">5K views</span>
+                  </div>
+                  <yt-lockup-view-model id="mixed-shelf-short">
+                    <div class="thumb">
+                      <a href="/shorts/short1">Short Thumb</a>
+                    </div>
+                    <h3 class="title">Short Title Outside Anchor</h3>
+                    <span class="meta">900K views</span>
+                  </yt-lockup-view-model>
+                </div>
+              </div>
+            </ytd-shelf-renderer>
+
+            <grid-shelf-view-model id="mixed-grid-shelf">
+              <yt-lockup-view-model id="mixed-grid-regular">
+                <a href="/watch?v=regular3">Regular Grid Video</a>
+                <div class="meta">8K views</div>
+              </yt-lockup-view-model>
+              <yt-lockup-view-model id="mixed-grid-short">
+                <a href="/shorts/short2">Short Grid Thumb</a>
+                <div class="title">Short Grid Title Outside Anchor</div>
+                <div class="meta">1M views</div>
+              </yt-lockup-view-model>
+            </grid-shelf-view-model>
+
+            <grid-shelf-view-model id="shorts-only-grid"><yt-lockup-view-model><a href="/shorts/grid">Short</a></yt-lockup-view-model></grid-shelf-view-model>
+            <ytd-shelf-renderer id="shorts-only-ytd"><yt-lockup-view-model><a href="/shorts/shelf">Short</a></yt-lockup-view-model></ytd-shelf-renderer>
+
+            <yt-lockup-view-model id="direct-section-short">
+              <a href="/shorts/short3">Direct Section Short Thumb</a>
+              <div class="title">Direct Section Short Title</div>
+            </yt-lockup-view-model>
+
+            <ytd-reel-shelf-renderer id="shorts-only-shelf">
+              <a href="/shorts/short4">Dedicated Shorts Shelf</a>
+            </ytd-reel-shelf-renderer>
+          </div>
+        </ytd-item-section-renderer>
+      </ytd-search>
+    </main>
+
+    <ytm-compact-radio-renderer><a id="mobile-mix" href="/watch?v=a&amp;list=RDa">Mix</a></ytm-compact-radio-renderer>
+    <ytd-grid-playlist-renderer><a id="grid-mix" href="/watch?v=a&amp;list=RDa">Mix</a></ytd-grid-playlist-renderer>
+    <a id="plain-mix" href="/watch?v=a&amp;list=RDa">Mix</a>
+
+    <!-- Watch page surfaces: player, autoplay controls, playlist panel, live chat, comments, related, end screens -->
+    <section id="watch-surface">
+      <div id="movie_player">
+        <video id="synthetic-video" data-current-video="v1" data-playlist-index="0"></video>
+        <button
+          type="button"
+          class="ytp-autonav-toggle-button"
+          aria-checked="true"
+          aria-label="Autoplay"
+        ></button>
+        <div class="html5-endscreen">End screen suggestion</div>
+        <div class="ytp-pause-overlay">Pause overlay</div>
+        <div class="ytp-autonav-endscreen-countdown-overlay">
+          <button type="button" class="ytp-autonav-endscreen-upnext-cancel-button">Cancel</button>
+        </div>
+      </div>
+
+      <div id="secondary">
+        <ytd-playlist-panel-renderer id="playlist-panel">
+          <a id="panel-mix" href="/watch?v=a&amp;list=RDa">Panel mix</a>
+          <a href="/watch?v=v1&list=PLSYNTH">Playlist Item 1</a>
+          <a href="/watch?v=v2&list=PLSYNTH">Playlist Item 2</a>
+        </ytd-playlist-panel-renderer>
+        <ytd-live-chat-frame id="live-chat">Synthetic live chat</ytd-live-chat-frame>
+        <ytd-watch-next-secondary-results-renderer id="related-videos">
+          Related videos
+        </ytd-watch-next-secondary-results-renderer>
+      </div>
+
+      <ytd-comments id="comments">Synthetic comments</ytd-comments>
+    </section>
+
+    <script src="../../../extension/platforms/youtube/policy.js"></script>
+    <script src="../../../extension/platforms/youtube/page.js"></script>
+  </body>
+</html>
