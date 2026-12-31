@@ -77,4 +77,4 @@ tools/                manifest permission check
 
 ## License
 
-No license has been chosen yet. Third-party acknowledgements are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+SocialLite is released under the [MIT License](LICENSE). Third-party acknowledgements are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
