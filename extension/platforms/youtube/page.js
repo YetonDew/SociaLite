@@ -75,7 +75,7 @@
   function isPlaylistWatchUrl(url) {
     if (!url || !isWatchPath(url.pathname)) return false;
     const list = url.searchParams ? url.searchParams.get('list') : null;
-    return typeof list === 'string' && list.trim().length > 0;
+    return typeof list === 'string' && list.trim().length > 0 && !list.trim().startsWith('RD');
   }
 
   function shouldDisableAutoplay(url) {
@@ -200,7 +200,7 @@
     shadow.appendChild(main);
     document.body.appendChild(host);
 
-    if (!document.querySelector('ytd-consent-bump-v2-lightbox, tp-yt-paper-dialog, [role="dialog"]')) {
+    if (!document.querySelector('ytd-consent-bump-v2-lightbox tp-yt-paper-dialog:not([aria-hidden="true"]):not([hidden]):not([style*="display: none"]):not([style*="display:none"])')) {
       input.focus({ preventScroll: true });
     }
   }
@@ -261,6 +261,16 @@
     if (shouldDisableAutoplay(url)) findPlayer();
     else stopObservers();
   }
+
+  document.addEventListener('ended', (event) => {
+    const list = new URL(location.href).searchParams.get('list');
+    const player = document.querySelector(PLAYER_SELECTOR);
+    if (list?.startsWith('RD') && event.target instanceof HTMLMediaElement &&
+        player?.contains(event.target) && !player.matches('.ad-showing, .ad-interrupting')) {
+      event.target.pause();
+      event.stopImmediatePropagation();
+    }
+  }, true);
 
   syncRoute();
   document.addEventListener('DOMContentLoaded', syncRoute);

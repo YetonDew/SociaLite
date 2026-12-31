@@ -319,3 +319,7 @@ test('page.js disables autoplay on standalone watch pages only, never on playlis
   assert.equal(page.shouldDisableAutoplay(new URL('https://www.youtube.com/results?search_query=test')), false);
 });
 
+
+test('mixes do not count as playlists', () => {
+  assert.equal(page.shouldDisableAutoplay(new URL('https://www.youtube.com/watch?v=a&list=RDa&start_radio=1')), true);
+});

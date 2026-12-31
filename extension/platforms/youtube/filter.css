@@ -38,6 +38,13 @@ ytd-shelf-renderer:has(a[href^="/shorts/"]):not(:has(a[href^="/watch"])) {
 }
 
 /* Individual Shorts cards and links. */
+a[href="/shorts"],
+a[href^="/shorts?"],
+a[href^="https://www.youtube.com/shorts/"],
+a[href^="https://m.youtube.com/shorts/"],
+a[href^="//www.youtube.com/shorts/"],
+a[href^="//m.youtube.com/shorts/"],
+a[href^="/shorts/"],
 ytd-rich-item-renderer:has(a[href^="/shorts/"]),
 ytd-rich-item-renderer:has(ytd-thumbnail-overlay-time-status-renderer[overlay-style="SHORTS"]),
 ytd-video-renderer:has(a[href^="/shorts/"]),
@@ -132,3 +139,6 @@ yt-lockup-view-model:has(a[href*="list=RD"]) { display: none !important; }
 a[href*="list=RD"]:not(ytd-playlist-panel-renderer *):not(ytm-playlist-panel-renderer *) {
   display: none !important;
 }
+
+/* Allow consent to be completed before showing the home panel. */
+html:has(ytd-consent-bump-v2-lightbox tp-yt-paper-dialog:not([aria-hidden="true"]):not([hidden]):not([style*="display: none"]):not([style*="display:none"])) #sociallite-youtube-home { display: none !important; }
