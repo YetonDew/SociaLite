@@ -4,7 +4,7 @@
 
 https://github.com/YameenMunir/ShortStop
 
-Parts of the YouTube selectors and autoplay handling in `extension/platforms/youtube/` are adapted from ShortStop. The adapted files carry a notice in their header.
+Parts of the selectors and autoplay handling in `extension/platforms/youtube/`, and some selectors in `extension/platforms/facebook/filter.css`, are adapted from ShortStop. The adapted files carry a notice in their header.
 
 ```
 MIT License
