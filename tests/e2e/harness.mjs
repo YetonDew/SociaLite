@@ -1,6 +1,6 @@
 import { chromium, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
 import https from 'node:https';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
@@ -73,7 +73,10 @@ export async function createHarness({ fixtures: siteFixtures = [] } = {}) {
       } else await route.continue();
     });
     const cdp = await context.browser().newBrowserCDPSession();
-    const { id } = await cdp.send('Extensions.loadUnpacked', { path: resolve('extension') });
+    // The browser writes files into the folder it loads, so give each run its own copy.
+    const extension = join(dir, 'extension');
+    await cp(resolve('extension'), extension, { recursive: true, filter: source => !source.endsWith('_metadata') });
+    const { id } = await cdp.send('Extensions.loadUnpacked', { path: extension });
     let worker = context.serviceWorkers().find(item => item.url().startsWith(`chrome-extension://${id}/`));
     if (!worker) worker = await context.waitForEvent('serviceworker', { predicate: item => item.url().startsWith(`chrome-extension://${id}/`) });
     await expect.poll(async () => worker.evaluate(async () => {
