@@ -301,6 +301,24 @@ test('covers the entry route until a password field exists and reads no value', 
   assert.deepEqual(noField.replacements, [absolute('/chat')]);
 });
 
+test('waits for a late sign-in form when the messages address returns to the entry route', () => {
+  const store = new Map();
+  assert.deepEqual(start('/', { store }).replacements, [absolute('/chat')]);
+  const returned = start('/', { store });
+  assert.deepEqual(returned.replacements, []);
+  assert.equal(returned.attributes.has('data-sociallite-cover'), true);
+  returned.passwordField({ type: 'password' });
+  assert.equal(returned.attributes.has('data-sociallite-cover'), false);
+  returned.passwordField(null);
+  assert.equal(returned.attributes.has('data-sociallite-cover'), true);
+  assert.deepEqual(returned.replacements, [absolute('/chat')]);
+
+  // Reaching the messages ends the wait, so a later visit redirects at once.
+  start('/chat', { store });
+  assert.deepEqual(start('/', { store }).replacements, [absolute('/chat')]);
+  assert.deepEqual(start('/', { store, now: 200_000 }).replacements, [absolute('/chat')]);
+});
+
 test('sends a blocked sign-in continuation from the verified entry route to the fallback', () => {
   const entry = start('/', { loading: true });
   assert.equal(entry.navigate('/blocked').prevented, true);

@@ -3,6 +3,7 @@
   if (!policy) return;
 
   const grantKey = 'sociallite-shared-grant';
+  const entryKey = 'sociallite-entry-redirect';
   const clickWindow = 2_000;
   const grantWindow = 15_000;
   const scrollKeys = new Set(['arrowup', 'arrowdown', 'pageup', 'pagedown', 'j', 'k']);
@@ -48,6 +49,7 @@
   let currentUrl;
   let currentRoute;
   let entryPasswordField;
+  let returnedToEntry = false;
   let domReady = document.readyState === 'complete';
   let shared = false;
   let lockScroll = false;
@@ -61,25 +63,28 @@
     return policy.classify(url);
   }
 
-  function readGrant() {
+  function readRecord(key) {
     try {
-      const grant = JSON.parse(window.sessionStorage.getItem(grantKey));
-      if (typeof grant?.url === 'string') return grant;
+      const record = JSON.parse(window.sessionStorage.getItem(key));
+      if (typeof record?.url === 'string') return record;
     } catch {
       // Storage can be disabled or contain a malformed record.
     }
     return null;
   }
 
-  function writeGrant(grant) {
+  function writeRecord(key, record) {
     try {
-      if (grant) window.sessionStorage.setItem(grantKey, JSON.stringify(grant));
-      else window.sessionStorage.removeItem(grantKey);
+      if (record) window.sessionStorage.setItem(key, JSON.stringify(record));
+      else window.sessionStorage.removeItem(key);
       return true;
     } catch {
       return false;
     }
   }
+
+  const readGrant = () => readRecord(grantKey);
+  const writeGrant = grant => writeRecord(grantKey, grant);
 
   function showCover(cover) {
     const root = document.documentElement;
@@ -127,8 +132,12 @@
   function updateEntry() {
     const passwordPresent = hasPasswordField();
     showCover(!passwordPresent);
-    if (!passwordPresent && domReady) {
+    if (passwordPresent) returnedToEntry = false;
+    // While signed out, the site can send the messages address back here before its form
+    // exists. Stay covered and wait for the form instead of redirecting forever.
+    if (!passwordPresent && domReady && !returnedToEntry) {
       entryObserver.disconnect();
+      writeRecord(entryKey, { url: location.href, time: Date.now() });
       replaceWithFallback();
     }
   }
@@ -165,7 +174,10 @@
       root.removeAttribute('data-sociallite-view');
       backLink?.remove();
     }
-    if (result.route === 'entry') {
+    const isEntry = result.route === 'entry';
+    returnedToEntry = isEntry && isRecent(readRecord(entryKey)?.time, Date.now(), grantWindow);
+    writeRecord(entryKey, null);
+    if (isEntry) {
       entryObserver.observe(root, { subtree: true, childList: true, attributeFilter: ['type'] });
       updateEntry();
       return;
