@@ -1,0 +1,17 @@
+<!doctype html>
+<html><body>
+<nav><a id="chat" href="/direct/t/123/">Conversation</a></nav>
+<main>
+<a id="explore" href="/explore/">Explore</a><a id="profile" href="/alice/">Profile</a><a id="feed" href="/">Feed</a><a id="reels" href="/reels/">Reels</a>
+<button data-path="/explore/">Explore SPA</button><button data-path="/alice/">Profile SPA</button><button data-path="/">Feed SPA</button><button data-path="/reels/">Reels SPA</button>
+<div id="message-post">Post message <a id="post" href="/p/one/">Shared post</a></div>
+<div id="message-reel">Reel message <a id="reel" href="/alice/reel/one/">Shared reel</a></div>
+<div id="message-story">Story message <a id="story" href="/stories/alice/one/">Shared story</a></div>
+<div id="message-highlight">Highlight message <a id="highlight" href="/stories/highlights/one/">Shared highlight</a></div>
+<button id="photo">Personal photo</button><button id="video">Personal video</button><a id="file" href="/direct/t/123/?file=1">Personal file</a>
+<div id="viewer" role="dialog" hidden><span id="media"></span><button>Previous</button><button>Next</button><button id="close">Close</button></div>
+</main><script>
+for (const button of document.querySelectorAll('[data-path]')) button.onclick = () => history.pushState({}, '', button.dataset.path);
+for (const id of ['photo', 'video']) document.getElementById(id).onclick = () => { document.getElementById('media').textContent = id; document.getElementById('viewer').hidden = false; };
+document.getElementById('close').onclick = () => document.getElementById('viewer').hidden = true;
+</script></body></html>

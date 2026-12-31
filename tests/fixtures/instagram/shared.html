@@ -1,0 +1,11 @@
+<!doctype html>
+<html><body><main><article><video controls></video><button aria-label="Next">Carousel</button></article>
+<a rel="next" href="/reel/two/">Next item</a><aside role="complementary">Suggestions</aside>
+<button aria-label="Previous">Previous item</button><a id="another" href="/reel/two/">Another item</a>
+<div role="feed"><a href="/alice/">Author</a></div><div id="item">First item</div>
+</main><script>
+function advance() { document.getElementById('item').textContent = 'Second item'; }
+window.addEventListener('wheel', advance);
+window.addEventListener('keydown', event => { if (event.key === 'ArrowDown') advance(); });
+window.addEventListener('keyup', () => { document.body.dataset.keyup = 'received'; });
+</script></body></html>
